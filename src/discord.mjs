@@ -4,7 +4,6 @@
 
 export const DISCORD_MESSAGE_LIMIT = 2000;
 export const INTERACTION_ACK_BUDGET_MS = 3000;
-export const INTERACTION_EDIT_WINDOW_MS = 15 * 60 * 1000;
 
 export function mentionPattern(botUserId) {
   return new RegExp(`<@!?${String(botUserId).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}>`, "g");
@@ -15,7 +14,11 @@ export function parseMentionEvent(message, botUserId) {
   if (message.author?.bot) return { accepted: false, reason: "author_is_bot" };
   const pattern = mentionPattern(botUserId);
   if (!pattern.test(message.content ?? "")) return { accepted: false, reason: "not_mentioned" };
-  const prompt = String(message.content ?? "").replace(pattern, " ").replace(/\s+/g, " ").trim();
+  // Preserva quebras de linha (blocos de codigo/paragrafos); colapsa so espacos/tabs.
+  const prompt = String(message.content ?? "")
+    .replace(pattern, " ")
+    .replace(/[ \t]+/g, " ")
+    .trim();
   if (!prompt) return { accepted: false, reason: "empty_prompt" };
   return { accepted: true, prompt };
 }
@@ -33,10 +36,13 @@ export function chunkDiscordMessage(text, limit = DISCORD_MESSAGE_LIMIT) {
     let cut = rest.lastIndexOf("\n", limit);
     if (cut < Math.floor(limit * 0.5)) cut = rest.lastIndexOf(" ", limit);
     if (cut < Math.floor(limit * 0.5)) cut = limit;
-    chunks.push(rest.slice(0, cut).trimEnd());
+    const piece = rest.slice(0, cut).trimEnd();
+    // Sobra so separador/quebra: nao empurra chunk vazio.
+    if (piece.length > 0) chunks.push(piece);
     rest = rest.slice(cut).replace(/^\n/, "").trimStart();
   }
-  chunks.push(rest);
+  if (rest.length > 0) chunks.push(rest);
+  if (chunks.length === 0) chunks.push("");
   return chunks;
 }
 

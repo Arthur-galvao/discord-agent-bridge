@@ -5,8 +5,11 @@
 //
 // Uso: PROOF_PROJECT_ID=<projectId> node src/simulate-mcp.mjs
 
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { execFile } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -73,6 +76,7 @@ const lines = [];
 const transcript = [];
 let exitCode = 0;
 let threadIds = {};
+let proofStoreDir;
 
 function log(line = "") {
   lines.push(line);
@@ -95,7 +99,11 @@ function renderEvents(events) {
 }
 
 try {
-  const store = createLinkStore();
+  // Vinculo gravado/lido de disco cifrado (AES-256-GCM, salt aleatorio por escrita).
+  proofStoreDir = await mkdtemp(join(tmpdir(), "discord-bridge-proof-"));
+  const encryptionKey = process.env.BRIDGE_ENCRYPTION_KEY ?? randomBytes(32).toString("hex");
+  const linkStoreFile = join(proofStoreDir, "links.json");
+  const store = createLinkStore({ filePath: linkStoreFile, encryptionKey });
   const adapter = createMcpBridgeAdapter({
     store,
     projectId: PROOF_PROJECT_ID,
@@ -124,8 +132,8 @@ try {
     return outcome;
   }
 
-  // 0. /link em canal publico deve ser recusado
-  await runStep("0. Alice tenta /link em canal publico (deve recusar: token e senha)", (emit) =>
+  // 0. /link em canal publico deve ser recusado (sem tocar/salvar o token)
+  const step0 = await runStep("0. Alice tenta /link em canal publico (deve recusar: token e senha)", (emit) =>
     handleLinkCommand({
       message: {
         id: "link-pub",
@@ -138,21 +146,30 @@ try {
       emit,
     }),
   );
+  assert.equal(step0.ok, false, "passo 0: /link publico deveria ser recusado");
+  assert.equal(step0.events[0].code, "dm_only");
+  assert.equal(step0.events[0].ephemeral, true, "passo 0: recusa em guild e visivel so ao autor no simulado");
+  assert.equal(store.get(ALICE.id), undefined, "passo 0: nada deveria ser salvo");
 
   // 1. /link em DM
   const dmContent = `/link ${MCP_URL} ${issued.token}`;
-  await runStep("1. Alice manda /link no DM (URL MCP + token emitido na maquina dela)", (emit) =>
+  const step1 = await runStep("1. Alice manda /link no DM (URL MCP + token emitido na maquina dela)", (emit) =>
     handleLinkCommand({
       message: { id: "link-dm", guildId: null, channelId: "dm-alice", author: ALICE, content: dmContent },
       adapter,
       emit,
     }),
   );
+  assert.equal(step1.ok, true, "passo 1: /link em DM deveria vincular");
+  assert.equal(store.get(ALICE.id)?.token, issued.token);
+  const reloadedStore = createLinkStore({ filePath: linkStoreFile, encryptionKey });
+  assert.equal(reloadedStore.get(ALICE.id)?.token, issued.token, "vinculo deveria ser recuperado do arquivo cifrado");
+  log("  link persistido cifrado em disco e recuperado com nova createLinkStore: ok");
   transcript.at(-1).contentRedacted = `/link ${MCP_URL} <token:${issued.token.length} chars>`;
 
   // 2. Alice marca o bot: cria thread via MCP publico
   let receivedAt = performance.now();
-  await runStep('2. Alice marca o bot: "Responda exatamente com MCPOK e nada mais."', (emit) =>
+  const step2 = await runStep('2. Alice marca o bot: "Responda exatamente com MCPOK e nada mais."', (emit) =>
     bot.handleMessage(
       {
         id: "m1",
@@ -165,11 +182,17 @@ try {
       emit,
     ),
   );
+  assert.equal(
+    step2.events.filter((ev) => ev.type === "editReply").map((ev) => ev.content).join("\n").trim(),
+    "MCPOK",
+    "passo 2: resposta da Alice deveria ser exatamente MCPOK",
+  );
   threadIds.alice = transcript.at(-1).events.find((ev) => ev.type === "editReply")?.threadId;
+  assert.ok(threadIds.alice, "passo 2: thread da Alice deveria existir");
 
   // 3. Bob (sem link) marca o bot: nao pode ir para o ambiente da Alice
   receivedAt = performance.now();
-  await runStep("3. Bob marca o bot sem ter feito /link (deve pedir /link, sem tocar no ambiente da Alice)", (emit) =>
+  const step3 = await runStep("3. Bob marca o bot sem ter feito /link (deve pedir /link, sem tocar no ambiente da Alice)", (emit) =>
     bot.handleMessage(
       {
         id: "m2",
@@ -182,10 +205,17 @@ try {
       emit,
     ),
   );
+  assert.equal(store.get(BOB.id), undefined, "passo 3: Bob nao deveria ter link");
+  assert.equal(
+    step3.events.find((ev) => ev.type === "editReply")?.threadId,
+    undefined,
+    "passo 3: Bob nao deveria criar thread",
+  );
+  assert.match(step3.events.at(-1)?.content ?? "", /ainda não conectou/, "passo 3: Bob deveria receber o aviso de /link");
 
   // 4. Follow-up da Alice: mesma thread via t3_thread_send
   receivedAt = performance.now();
-  await runStep('4. Follow-up da Alice no mesmo canal: "Agora responda exatamente com MCPOK2 e nada mais."', (emit) =>
+  const step4 = await runStep('4. Follow-up da Alice no mesmo canal: "Agora responda exatamente com MCPOK2 e nada mais."', (emit) =>
     bot.handleMessage(
       {
         id: "m3",
@@ -198,7 +228,13 @@ try {
       emit,
     ),
   );
+  assert.equal(
+    step4.events.filter((ev) => ev.type === "editReply").map((ev) => ev.content).join("\n").trim(),
+    "MCPOK2",
+    "passo 4: follow-up deveria ser exatamente MCPOK2",
+  );
   threadIds.aliceFollowUp = transcript.at(-1).events.find((ev) => ev.type === "editReply")?.threadId;
+  assert.equal(threadIds.aliceFollowUp, threadIds.alice, "passo 4: follow-up deveria usar a mesma thread");
   threadIds.sameThread = threadIds.alice === threadIds.aliceFollowUp;
 
   // 5. Revoga a sessao emitida e confirma 401 num cliente novo
@@ -213,6 +249,7 @@ try {
   }
   log("--- 5. Revogacao do token ---");
   log(`  t3 auth session revoke ${issued.sessionId} -> cliente novo recebeu: ${revokedStatus} (esperado 401)`);
+  assert.equal(revokedStatus, 401, "passo 5: token revogado deveria receber 401");
   log("");
 
   log("--- Resumo ---");
@@ -230,29 +267,30 @@ try {
   const serializedTranscript = JSON.parse(
     JSON.stringify({ ...{ transcript }, token: "<redacted>" }).replaceAll(issued.token, "<redacted>"),
   );
-  await writeFile(textOut, lines.join("\n"), "utf8");
-  await writeFile(
-    jsonOut,
-    JSON.stringify(
-      {
-        mode: "real-mcp",
-        stamp,
-        mcpUrl: MCP_URL,
-        t3Connect: urlInfo.connect,
-        projectId: PROOF_PROJECT_ID,
-        model: `${PROVIDER}/${MODEL}`,
-        runtimeMode: "approval-required",
-        issuedSessionId: issued.sessionId,
-        expiresAt: issued.expiresAt,
-        threadIds,
-        revokedTokenStatus: revokedStatus,
-        transcript: serializedTranscript.transcript,
-      },
-      null,
-      2,
-    ),
-    "utf8",
+  const textContent = lines.join("\n");
+  const jsonContent = JSON.stringify(
+    {
+      mode: "real-mcp",
+      stamp,
+      mcpUrl: MCP_URL,
+      t3Connect: urlInfo.connect,
+      projectId: PROOF_PROJECT_ID,
+      provider: PROVIDER,
+      model: MODEL,
+      runtimeMode: "approval-required",
+      issuedSessionId: issued.sessionId,
+      expiresAt: issued.expiresAt,
+      threadIds,
+      revokedTokenStatus: revokedStatus,
+      transcript: serializedTranscript.transcript,
+    },
+    null,
+    2,
   );
+  assert.ok(!textContent.includes(issued.token), "artefato de texto nao pode conter o token");
+  assert.ok(!jsonContent.includes(issued.token), "artefato JSON nao pode conter o token");
+  await writeFile(textOut, textContent, "utf8");
+  await writeFile(jsonOut, jsonContent, "utf8");
   console.log(`\nartefatos: ${textOut}`);
   console.log(`artefatos: ${jsonOut}`);
 } catch (error) {
@@ -261,5 +299,6 @@ try {
   await t3(["auth", "session", "revoke", issued.sessionId]).catch(() => {});
 } finally {
   await t3(["auth", "session", "revoke", issued.sessionId]).catch(() => {});
+  if (proofStoreDir) await rm(proofStoreDir, { recursive: true, force: true }).catch(() => {});
 }
 process.exit(exitCode);

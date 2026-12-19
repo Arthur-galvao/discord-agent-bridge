@@ -1,0 +1,43 @@
+# Prova real: bot de Discord -> /link por DM -> MCP publico do T3 Code
+mcp_url: https://prod-9879b4ec2e0648fe.t3coderelay.com/mcp
+t3_connect: true
+project_id: 516ec271-9bde-4283-b398-417d37d73dfc
+modelo: opencode/muse-ember-1.1-free (provider opencode)
+token emitido: <redacted 331 chars> sessao=88f7f594-1c2d-4cb0-8f9b-19899ad6ee76 expira=2026-12-20T16:42:54.418Z
+
+--- 0. Alice tenta /link em canal publico (deve recusar: token e senha) ---
+  [reply] ephemeral=true code=dm_only :: Por segurança, manda o `/link` só no meu DM — o token é uma senha. Apaga esta mensagem do canal agora.
+  (parede: 1 ms)
+
+--- 1. Alice manda /link no DM (URL MCP + token emitido na maquina dela) ---
+  [reply] ephemeral=true code=linked :: Vinculado! T3 Code 0.1.17-nightly.20261217.6361 respondeu com 74 ferramentas MCP. Seu token fica guardado só aqui e é usado apenas quando você marcar o bot. Eu uso o token exatamente como foi emitido — o teto (escopos e aprovações) é imposto pelo seu ambiente T3, não é verificado por mim. Emita com `--scope orchestration:read --scope orchestration:operate` para resultar em Supervised, com aprovações no seu app T3.
+  (parede: 254 ms)
+
+  link persistido cifrado em disco e recuperado com nova createLinkStore: ok
+--- 2. Alice marca o bot: "Responda exatamente com MCPOK e nada mais." ---
+  [deferReply] ephemeral=true ack em 0 ms (orcamento 3000 ms: ok)
+  [editReply 1/1] ephemeral=true thread=mcp:3b742d55-6a63-44a6-a00f-3a1a88d75910 agentMs=4342 status=ok
+    | MCPOK
+  (parede: 4391 ms)
+
+--- 3. Bob marca o bot sem ter feito /link (deve pedir /link, sem tocar no ambiente da Alice) ---
+  [deferReply] ephemeral=true ack em 0 ms (orcamento 3000 ms: ok)
+  [editReply 1/1] ephemeral=true thread=? agentMs=0 status=error
+    | Você ainda não conectou seu agente do T3 Code. Manda `/link <url-mcp> <token>` no meu DM que eu salvo o seu.
+  (parede: 0 ms)
+
+--- 4. Follow-up da Alice no mesmo canal: "Agora responda exatamente com MCPOK2 e nada mais." ---
+  [deferReply] ephemeral=true ack em 0 ms (orcamento 3000 ms: ok)
+  [editReply 1/1] ephemeral=true thread=mcp:3b742d55-6a63-44a6-a00f-3a1a88d75910 agentMs=3237 status=ok
+    | MCPOK2
+  (parede: 3276 ms)
+
+--- 5. Revogacao do token ---
+  t3 auth session revoke 88f7f594-1c2d-4cb0-8f9b-19899ad6ee76 -> cliente novo recebeu: 401 (esperado 401)
+
+--- Resumo ---
+  link salvo: 100000000000000001@https://prod-9879b4ec2e0648fe.t3coderelay.com/mcp
+  thread da Alice: mcp:3b742d55-6a63-44a6-a00f-3a1a88d75910
+  follow-up usou a mesma thread: true
+  Bob sem link: Você ainda não conectou seu agente do T3 Code. Manda `/link <url-mcp> <token>` no meu DM que eu salvo o seu.
+  token revogado -> status: 401

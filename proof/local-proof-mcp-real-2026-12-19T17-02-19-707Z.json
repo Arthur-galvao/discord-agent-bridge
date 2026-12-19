@@ -1,0 +1,192 @@
+{
+  "mode": "real-mcp",
+  "stamp": "2026-12-19T17-02-19-707Z",
+  "mcpUrl": "https://prod-9879b4ec2e0648fe.t3coderelay.com/mcp",
+  "t3Connect": true,
+  "projectId": "516ec271-9bde-4283-b398-417d37d73dfc",
+  "provider": "opencode",
+  "model": "opencode/muse-ember-1.1-free",
+  "runtimeMode": "approval-required",
+  "issuedSessionId": "7980d0ed-140d-45de-b12e-2b46aa8fa775",
+  "expiresAt": "2026-12-20T17:02:12.150Z",
+  "threadIds": {
+    "alice": "mcp:6db6db64-b50c-4578-96f2-6b0b1130edd8",
+    "aliceFollowUp": "mcp:6db6db64-b50c-4578-96f2-6b0b1130edd8",
+    "sameThread": true
+  },
+  "revokedTokenStatus": 401,
+  "transcript": [
+    {
+      "step": "0. Alice tenta /link em canal publico (deve recusar: token e senha)",
+      "events": [
+        {
+          "type": "reply",
+          "ephemeral": true,
+          "content": "Por segurança, manda o `/link` só no meu DM — o token é uma senha. Apaga esta mensagem do canal agora.",
+          "ok": false,
+          "code": "dm_only"
+        }
+      ],
+      "outcome": {
+        "ok": false,
+        "events": [
+          {
+            "type": "reply",
+            "ephemeral": true,
+            "content": "Por segurança, manda o `/link` só no meu DM — o token é uma senha. Apaga esta mensagem do canal agora.",
+            "ok": false,
+            "code": "dm_only"
+          }
+        ]
+      }
+    },
+    {
+      "step": "1. Alice manda /link no DM (URL MCP + token emitido na maquina dela)",
+      "events": [
+        {
+          "type": "reply",
+          "ephemeral": true,
+          "content": "Vinculado! T3 Code 0.1.17-nightly.20261217.6361 respondeu com 74 ferramentas MCP. Seu token fica guardado só aqui e é usado apenas quando você marcar o bot. Eu uso o token exatamente como foi emitido — o teto (escopos e aprovações) é imposto pelo seu ambiente T3, não é verificado por mim. Emita com `--scope orchestration:read --scope orchestration:operate` para resultar em Supervised, com aprovações no seu app T3.",
+          "ok": true,
+          "code": "linked",
+          "toolsCount": 74
+        }
+      ],
+      "outcome": {
+        "ok": true,
+        "events": [
+          {
+            "type": "reply",
+            "ephemeral": true,
+            "content": "Vinculado! T3 Code 0.1.17-nightly.20261217.6361 respondeu com 74 ferramentas MCP. Seu token fica guardado só aqui e é usado apenas quando você marcar o bot. Eu uso o token exatamente como foi emitido — o teto (escopos e aprovações) é imposto pelo seu ambiente T3, não é verificado por mim. Emita com `--scope orchestration:read --scope orchestration:operate` para resultar em Supervised, com aprovações no seu app T3.",
+            "ok": true,
+            "code": "linked",
+            "toolsCount": 74
+          }
+        ]
+      },
+      "contentRedacted": "/link https://prod-9879b4ec2e0648fe.t3coderelay.com/mcp <token:331 chars>"
+    },
+    {
+      "step": "2. Alice marca o bot: \"Responda exatamente com MCPOK e nada mais.\"",
+      "events": [
+        {
+          "type": "deferReply",
+          "ephemeral": true,
+          "atMs": 0.32749999999987267,
+          "withinBudget": true
+        },
+        {
+          "type": "editReply",
+          "ephemeral": true,
+          "chunk": 1,
+          "totalChunks": 1,
+          "content": "MCPOK",
+          "threadId": "mcp:6db6db64-b50c-4578-96f2-6b0b1130edd8",
+          "agentMs": 4132,
+          "status": "ok"
+        }
+      ],
+      "outcome": {
+        "events": [
+          {
+            "type": "deferReply",
+            "ephemeral": true,
+            "atMs": 0.32749999999987267,
+            "withinBudget": true
+          },
+          {
+            "type": "editReply",
+            "ephemeral": true,
+            "chunk": 1,
+            "totalChunks": 1,
+            "content": "MCPOK",
+            "threadId": "mcp:6db6db64-b50c-4578-96f2-6b0b1130edd8",
+            "agentMs": 4132,
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "step": "3. Bob marca o bot sem ter feito /link (deve pedir /link, sem tocar no ambiente da Alice)",
+      "events": [
+        {
+          "type": "deferReply",
+          "ephemeral": true,
+          "atMs": 0.051300000000082946,
+          "withinBudget": true
+        },
+        {
+          "type": "editReply",
+          "ephemeral": true,
+          "chunk": 1,
+          "totalChunks": 1,
+          "content": "Você ainda não conectou seu agente do T3 Code. Manda `/link <url-mcp> <token>` no meu DM que eu salvo o seu.",
+          "agentMs": 0,
+          "status": "error"
+        }
+      ],
+      "outcome": {
+        "events": [
+          {
+            "type": "deferReply",
+            "ephemeral": true,
+            "atMs": 0.051300000000082946,
+            "withinBudget": true
+          },
+          {
+            "type": "editReply",
+            "ephemeral": true,
+            "chunk": 1,
+            "totalChunks": 1,
+            "content": "Você ainda não conectou seu agente do T3 Code. Manda `/link <url-mcp> <token>` no meu DM que eu salvo o seu.",
+            "agentMs": 0,
+            "status": "error"
+          }
+        ]
+      }
+    },
+    {
+      "step": "4. Follow-up da Alice no mesmo canal: \"Agora responda exatamente com MCPOK2 e nada mais.\"",
+      "events": [
+        {
+          "type": "deferReply",
+          "ephemeral": true,
+          "atMs": 0.04070000000047003,
+          "withinBudget": true
+        },
+        {
+          "type": "editReply",
+          "ephemeral": true,
+          "chunk": 1,
+          "totalChunks": 1,
+          "content": "MCPOK2",
+          "threadId": "mcp:6db6db64-b50c-4578-96f2-6b0b1130edd8",
+          "agentMs": 2391,
+          "status": "ok"
+        }
+      ],
+      "outcome": {
+        "events": [
+          {
+            "type": "deferReply",
+            "ephemeral": true,
+            "atMs": 0.04070000000047003,
+            "withinBudget": true
+          },
+          {
+            "type": "editReply",
+            "ephemeral": true,
+            "chunk": 1,
+            "totalChunks": 1,
+            "content": "MCPOK2",
+            "threadId": "mcp:6db6db64-b50c-4578-96f2-6b0b1130edd8",
+            "agentMs": 2391,
+            "status": "ok"
+          }
+        ]
+      }
+    }
+  ]
+}
