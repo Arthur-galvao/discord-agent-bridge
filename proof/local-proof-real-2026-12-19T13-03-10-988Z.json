@@ -1,0 +1,107 @@
+{
+  "mode": "real",
+  "stamp": "2026-12-19T13-03-10-988Z",
+  "transcript": [
+    {
+      "step": "1. Alice marca o bot pela primeira vez (deve criar thread e responder)",
+      "message": {
+        "author": "alice",
+        "content": "<@900000000000000001> Responda exatamente com a palavra PONG e nada mais."
+      },
+      "events": [
+        {
+          "type": "deferReply",
+          "ephemeral": true,
+          "atMs": 0.36590000000000344,
+          "withinBudget": true
+        },
+        {
+          "type": "editReply",
+          "ephemeral": true,
+          "chunk": 1,
+          "totalChunks": 1,
+          "content": "PONG",
+          "threadId": "mcp:e69007be-eea9-48e0-b6d7-a2e91409774b",
+          "agentMs": 4458.1519,
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "step": "2. Bot fala com ele mesmo (deve ser ignorado: filtro author.bot)",
+      "message": {
+        "author": "t3helper",
+        "content": "<@900000000000000001> PONG"
+      },
+      "ignored": "author_is_bot",
+      "events": []
+    },
+    {
+      "step": "3. Bob marca o bot (deve criar thread propria do Bob)",
+      "message": {
+        "author": "bob",
+        "content": "<@900000000000000001> Responda exatamente com a palavra BEMVINDO e nada mais."
+      },
+      "events": [
+        {
+          "type": "deferReply",
+          "ephemeral": true,
+          "atMs": 0.031700000000455475,
+          "withinBudget": true
+        },
+        {
+          "type": "editReply",
+          "ephemeral": true,
+          "chunk": 1,
+          "totalChunks": 1,
+          "content": "BEMVINDO",
+          "threadId": "mcp:ab30f4ea-672c-49b6-a7ee-8fe5aae33832",
+          "agentMs": 5672.089900000001,
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "step": "4. Alice manda follow-up no mesmo canal (deve continuar a MESMA thread dela)",
+      "message": {
+        "author": "alice",
+        "content": "<@900000000000000001> Agora responda exatamente com a palavra PONG2 e nada mais."
+      },
+      "events": [
+        {
+          "type": "deferReply",
+          "ephemeral": true,
+          "atMs": 0.03739999999925203,
+          "withinBudget": true
+        },
+        {
+          "type": "editReply",
+          "ephemeral": true,
+          "chunk": 1,
+          "totalChunks": 1,
+          "content": "PONG2",
+          "threadId": "mcp:e69007be-eea9-48e0-b6d7-a2e91409774b",
+          "agentMs": 2556.7330999999995,
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "step": "5. Mensagem sem mencionar o bot (deve ser ignorada)",
+      "message": {
+        "author": "alice",
+        "content": "conversa normal no canal, sem mencao"
+      },
+      "ignored": "not_mentioned",
+      "events": []
+    }
+  ],
+  "chunking": {
+    "original": 4979,
+    "sizes": [
+      1990,
+      1990,
+      995
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+# Prova local do bot de Discord -> agentes T3 Code
+modo: real
+projeto: C:\Users\Arthur\Documents\discord-agent-bridge
+adaptador: CLI t3 thread (T3 Code real)
+ephemeral: true (resposta privada do autor)
+
+--- 1. Alice marca o bot pela primeira vez (deve criar thread e responder) ---
+  [deferReply] ephemeral=true  ack em 0 ms (orcamento 3000 ms: ok)
+  [editReply 1/1] ephemeral=true thread=mcp:e69007be-eea9-48e0-b6d7-a2e91409774b agentMs=4458 status=ok
+    | PONG
+  (parede total: 4459 ms)
+
+--- 2. Bot fala com ele mesmo (deve ser ignorado: filtro author.bot) ---
+  (ignorada: author_is_bot) — nenhuma resposta enviada
+
+--- 3. Bob marca o bot (deve criar thread propria do Bob) ---
+  [deferReply] ephemeral=true  ack em 0 ms (orcamento 3000 ms: ok)
+  [editReply 1/1] ephemeral=true thread=mcp:ab30f4ea-672c-49b6-a7ee-8fe5aae33832 agentMs=5672 status=ok
+    | BEMVINDO
+  (parede total: 5672 ms)
+
+--- 4. Alice manda follow-up no mesmo canal (deve continuar a MESMA thread dela) ---
+  [deferReply] ephemeral=true  ack em 0 ms (orcamento 3000 ms: ok)
+  [editReply 1/1] ephemeral=true thread=mcp:e69007be-eea9-48e0-b6d7-a2e91409774b agentMs=2557 status=ok
+    | PONG2
+  (parede total: 2557 ms)
+
+--- 5. Mensagem sem mencionar o bot (deve ser ignorada) ---
+  (ignorada: not_mentioned) — nenhuma resposta enviada
+
+--- 6. Chunking de mensagem longa (regra de 2000 chars do Discord) ---
+  original: 4979 chars -> 3 chunks: [1990, 1990, 995]
+  todos <= 2000: true

@@ -1,0 +1,14 @@
+{
+  "name": "discord-agent-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Bot de Discord unico que roteia mencoes de cada membro para o proprio agente T3 Code via MCP, com /link em DM e token por usuario.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/",
+    "proof": "node src/simulate.mjs --real",
+    "proof:fake": "node src/simulate.mjs --fake",
+    "proof:mcp": "node src/simulate-mcp.mjs"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "mode": "fake",
+  "stamp": "2026-12-19T13-03-22-199Z",
+  "transcript": [
+    {
+      "step": "1. Alice marca o bot pela primeira vez (deve criar thread e responder)",
+      "message": {
+        "author": "alice",
+        "content": "<@900000000000000001> Responda exatamente com a palavra PONG e nada mais."
+      },
+      "events": [
+        {
+          "type": "deferReply",
+          "ephemeral": true,
+          "atMs": 0.24600000000000222,
+          "withinBudget": true
+        },
+        {
+          "type": "editReply",
+          "ephemeral": true,
+          "chunk": 1,
+          "totalChunks": 1,
+          "content": "PONG",
+          "threadId": "fake-thread-1",
+          "agentMs": 34.8498,
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "step": "2. Bot fala com ele mesmo (deve ser ignorado: filtro author.bot)",
+      "message": {
+        "author": "t3helper",
+        "content": "<@900000000000000001> PONG"
+      },
+      "ignored": "author_is_bot",
+      "events": []
+    },
+    {
+      "step": "3. Bob marca o bot (deve criar thread propria do Bob)",
+      "message": {
+        "author": "bob",
+        "content": "<@900000000000000001> Responda exatamente com a palavra BEMVINDO e nada mais."
+      },
+      "events": [
+        {
+          "type": "deferReply",
+          "ephemeral": true,
+          "atMs": 0.043000000000006366,
+          "withinBudget": true
+        },
+        {
+          "type": "editReply",
+          "ephemeral": true,
+          "chunk": 1,
+          "totalChunks": 1,
+          "content": "BEMVINDO",
+          "threadId": "fake-thread-2",
+          "agentMs": 29.591099999999997,
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "step": "4. Alice manda follow-up no mesmo canal (deve continuar a MESMA thread dela)",
+      "message": {
+        "author": "alice",
+        "content": "<@900000000000000001> Agora responda exatamente com a palavra PONG2 e nada mais."
+      },
+      "events": [
+        {
+          "type": "deferReply",
+          "ephemeral": true,
+          "atMs": 0.046999999999997044,
+          "withinBudget": true
+        },
+        {
+          "type": "editReply",
+          "ephemeral": true,
+          "chunk": 1,
+          "totalChunks": 1,
+          "content": "PONG2",
+          "threadId": "fake-thread-1",
+          "agentMs": 30.917,
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "step": "5. Mensagem sem mencionar o bot (deve ser ignorada)",
+      "message": {
+        "author": "alice",
+        "content": "conversa normal no canal, sem mencao"
+      },
+      "ignored": "not_mentioned",
+      "events": []
+    }
+  ],
+  "chunking": {
+    "original": 4979,
+    "sizes": [
+      1990,
+      1990,
+      995
+    ]
+  }
+}

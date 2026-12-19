@@ -1,0 +1,7 @@
+node_modules/
+state/
+*.log
+.env
+.env.*
+links.json
+coverage/
